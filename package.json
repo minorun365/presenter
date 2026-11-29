@@ -1,0 +1,15 @@
+{
+  "name": "presenter",
+  "private": true,
+  "description": "Marp のスライドから、投影できる発表用HTMLを書き出す",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build:example": "python3 present.py example/deck.md --minutes 20",
+    "check": "node test/check-present.js example/deck.present.html",
+    "test": "npm run build:example && npm run check"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.0.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}
