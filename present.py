@@ -11,7 +11,8 @@
 - テーマは --theme で CSS を渡すか、原稿の theme: に書いた名前の CSS を原稿の隣か themes/ から探す。
   見つからなければ Marp の組み込みテーマとして扱う
 - 原稿の隣に present-parts.txt（「パート名: そのパートの先頭スライドの見出し」を3〜4行）を置くと、
-  操作画面の進み具合のバーがそのパートで区切られる。無ければバーは1本
+  操作画面の進み具合のバーがそのパートで区切られる。無ければバーは1本。
+  同じフォルダに言語違いの原稿が並ぶときは「<原稿名>.present-parts.txt」を置くと、そちらが先に使われる
 """
 import argparse
 import hashlib
@@ -90,7 +91,19 @@ def pdf_link(md: Path) -> str:
     )
 
 
-def externalize(html: str, base: Path) -> tuple[str, list[str]]:
+def kept_by_siblings(md: Path) -> set[str]:
+    """同じフォルダに並ぶ別の原稿（言語違いの版など）の発表用HTMLが指している present-assets/ の写し。
+    写しのフォルダは原稿どうしで共有なので、使わない写しを消すときにこれを残さないと、互いの画像を消し合う"""
+    keep: set[str] = set()
+    for other in md.parent.glob("*.present.html"):
+        if other.name == md.with_suffix(".present.html").name:
+            continue
+        for ref in re.findall(rf"{ASSETS_DIR}/([^\"'\s)]+)", other.read_text(encoding="utf-8", errors="ignore")):
+            keep.add(ref)
+    return keep
+
+
+def externalize(html: str, base: Path, keep: set[str] | None = None) -> tuple[str, list[str]]:
     """フォルダを丸ごと静的ホスティングへ置けるように、運びにくい画像を present-assets/ へ写して参照を付け替える。
 
     対象は、原稿のフォルダの外（../ で始まる参照）を指す画像、英数字以外を含むファイル名の画像、CSS の url() で読む画像。
@@ -101,7 +114,7 @@ def externalize(html: str, base: Path) -> tuple[str, list[str]]:
     out = base / ASSETS_DIR
     if out.is_dir():
         for old in out.iterdir():
-            if old.is_file():
+            if old.is_file() and old.name not in (keep or set()):
                 old.unlink()
     cache: dict[str, str | None] = {}
     css_refs: list[str] = []
@@ -147,7 +160,10 @@ def read_parts(md: Path) -> list[dict] | None:
     """原稿の隣の present-parts.txt（「パート名: 先頭スライドの見出し」を3〜4行）を読む。無ければ空。
 
     見出しが原稿に見つからない行があれば None を返して止める（気づかないままバーの区切りが減るのを防ぐ）。"""
-    f = md.with_name("present-parts.txt")
+    # 同じフォルダに言語違いの原稿が並ぶときは「<原稿名>.present-parts.txt」を先に見る
+    f = md.with_name(f"{md.stem}.present-parts.txt")
+    if not f.is_file():
+        f = md.with_name("present-parts.txt")
     if not f.is_file():
         return []
     squash = lambda t: re.sub(r"<[^>]+>|\s+", "", t)
@@ -228,7 +244,7 @@ def main() -> int:
         print("NG marp の書き出しに失敗しました", file=sys.stderr)
         return 1
 
-    html, preload = externalize(out.read_text(encoding="utf-8"), md.parent)
+    html, preload = externalize(out.read_text(encoding="utf-8"), md.parent, kept_by_siblings(md))
     parts = read_parts(md)
     if parts is None:
         return 1
