@@ -1,0 +1,18 @@
+body[data-bespoke-view=overview] #pv-ov{height:auto;min-height:64px;justify-content:space-between;align-items:center;gap:16px;padding:10px 40px;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#14262f}
+body[data-bespoke-view=overview]:has(#pv-ov) .bespoke-marp-parent{padding-top:calc(var(--pv-ov-h,64px) + 36px)}
+#pv-ov .pv-ov-head{min-width:0;flex:1}
+#pv-ov .pv-ov-sub{margin-top:3px;font-size:12.5px;font-weight:500;color:#6d808b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pv-ov .pv-ov-sub:empty{display:none}
+#pv-ov .pv-ov-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#pv-ov .pv-ov-btns{display:flex;gap:12px;flex:none}
+#pv-ov button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;text-align:center;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(90deg,#0aa5c9,#35d0ea)}
+#pv-ov button.pv-ov-copy{padding:11px 16px}
+#pv-ov a.pv-ov-dl{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;text-align:center;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:600;color:#14262f;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(20,50,70,.16)}
+#pv-ov a.pv-ov-dl:focus-visible{outline:2px solid #0aa5c9;outline-offset:2px}
+#pv-ov button.ghost{background:#fff;color:#14262f;font-weight:600;box-shadow:inset 0 0 0 1.5px rgba(20,50,70,.16)}
+#pv-ov button:active{transform:scale(.97)}
+#pv-ov button:focus-visible{outline:2px solid #0aa5c9;outline-offset:2px}
+@media (max-width:900px){body[data-bespoke-view=overview] #pv-ov{padding:10px 20px}}
+body[data-bespoke-view=overview] #pv-ov.pv-framed{min-height:58px;padding:8px 76px 9px}
+body[data-bespoke-view=overview]:has(#pv-ov.pv-framed) .bespoke-marp-parent{padding-top:calc(var(--pv-ov-h,58px) + 36px)}
+@media (max-width:560px){body[data-bespoke-view=overview] #pv-ov{padding:10px 16px}body[data-bespoke-view=overview] #pv-ov.pv-framed{padding-left:64px;padding-right:64px}#pv-ov{flex-wrap:wrap;row-gap:8px}#pv-ov .pv-ov-head{order:2;flex-basis:100%}#pv-ov .pv-ov-title{display:none}#pv-ov .pv-ov-sub{margin:0;white-space:normal}#pv-ov .pv-ov-btns{flex:1}#pv-ov button,#pv-ov a.pv-ov-dl{flex:1;min-width:0;padding-left:8px;padding-right:8px}#pv-ov button.pv-ov-copy,#pv-ov .pv-dl-pre,#pv-ov .pv-dl-post{display:none}#pv-ov.pv-has-pptx .pv-ov-btns{flex-wrap:wrap;row-gap:8px}#pv-ov.pv-has-pptx .pv-ov-btns>*{flex:1 1 40%}}

@@ -1,0 +1,3 @@
+body[data-bespoke-view=overview] .bespoke-marp-parent{position:relative;row-gap:46px}
+@media (max-width:900px){body[data-bespoke-view=overview] .bespoke-marp-parent{row-gap:42px}}
+.pv-num{position:absolute;z-index:2;pointer-events:none;transform:translate(2px,calc(-100% - 11px));font:800 13px/1 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#0891b2;background:linear-gradient(90deg,#0ea5e9,#06b6d4 50%,#22d3ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}

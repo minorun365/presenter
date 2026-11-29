@@ -1,0 +1,101 @@
+body[data-bespoke-view=presenter][data-pv]{background:#f1f4f6;--pv-ink:#14262f;--pv-mute:#6d808b;--pv-line:rgba(20,50,70,.10);--pv-acc:#0aa5c9;--pv-acc2:#35d0ea;--pv-warn:#e08a00;--pv-over:#e0443e;--pv-state:var(--pv-acc);
+  --pv-card:0 1px 2px rgba(20,50,70,.06),0 8px 24px rgba(20,50,70,.07);--pv-float:drop-shadow(0 1px 2px rgba(20,50,70,.10)) drop-shadow(0 10px 24px rgba(20,50,70,.13));
+  font-family:"Inter","Helvetica Neue",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+body[data-pv].pv-warn{--pv-state:var(--pv-warn)}body[data-pv].pv-over{--pv-state:var(--pv-over)}
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container{font-family:inherit;color:var(--pv-ink);background:transparent;padding:22px 26px;gap:18px;box-sizing:border-box}
+body.pv-framed[data-bespoke-view=presenter][data-pv] #pv-head{margin-inline:40px}
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container,
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container,
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container{display:none!important}
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container :where(.bespoke-marp-parent){background:transparent;overflow:visible}
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container :where(.bespoke-marp-parent)>svg.bespoke-marp-slide{top:0;left:0;width:100%;height:100%;padding:6px 10px 16px;box-sizing:border-box;filter:var(--pv-float)!important}
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container{background:#fff;color:var(--pv-ink);border-radius:16px;box-shadow:var(--pv-card);height:20vh;display:none}
+body[data-pv].pv-has-notes .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container{display:block}
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-buttons{background:rgba(20,50,70,.75)}
+
+/* ── 部品（どの案でも同じ） ── */
+#pv-head{grid-area:head;background:#fff;border-radius:18px;box-shadow:var(--pv-card);font-variant-numeric:tabular-nums;min-width:0}
+#pv-head *{box-sizing:border-box}
+.pv-time{grid-area:time;display:flex;align-items:center;gap:12px;min-width:0}
+.pv-tools{grid-area:tools;display:flex;align-items:center;gap:18px}
+.pv-clock{display:flex;flex-direction:column;gap:4px;cursor:pointer;user-select:none;min-width:150px}
+.pv-remain{font-size:46px;font-weight:650;line-height:1;letter-spacing:-.01em;color:var(--pv-ink)}
+body.pv-warn .pv-remain,body.pv-over .pv-remain{color:var(--pv-state)}
+.pv-state{font-size:12px;color:var(--pv-mute);letter-spacing:.08em;white-space:nowrap}
+.pv-state i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b9c4cb;margin-right:6px;vertical-align:1px}
+body.pv-running .pv-state i{background:var(--pv-state)}
+#pv-head button.pv-b{all:unset;box-sizing:border-box;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;text-align:center;border-radius:12px;padding:13px 22px;min-width:104px;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--pv-acc),var(--pv-acc2))}
+#pv-head button.pv-b.ghost{background:#fff;color:var(--pv-ink);box-shadow:inset 0 0 0 1.5px rgba(20,50,70,.16);font-weight:600}
+#pv-head button.pv-b:active{transform:scale(.97)}
+#pv-head button.pv-b:focus-visible,button.pv-nav:focus-visible,.pv-th:focus-visible{outline:2px solid var(--pv-acc);outline-offset:2px}
+#pv-head button.pv-b[hidden]{display:none}
+/* 開始前だけ、数字の分のところが入力欄になる（薄い地と下線で「打てる」と分かる形）。開始すると .pv-count に替わる */
+.pv-remain{display:flex;align-items:baseline}
+.pv-edit{display:none;align-items:baseline}
+body.pv-idle .pv-edit{display:flex}body.pv-idle .pv-count{display:none}
+.pv-min{font:inherit;color:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;width:calc(var(--pv-n,2)*.6em + 8px);text-align:right;padding:0 4px;margin-left:-4px;border:0;border-radius:8px;background:#eef3f6;box-shadow:inset 0 -2px 0 rgba(10,165,201,.55);outline:none;cursor:text}
+.pv-min:focus{background:#fff;box-shadow:inset 0 0 0 2px var(--pv-acc)}
+.pv-wall{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pv-wall small{font-size:11.5px;color:var(--pv-mute);letter-spacing:.08em;white-space:nowrap}
+/* 現在時刻は数字も灰色にする。残り時間と同じ濃い色だと、どちらが残り時間か一瞬迷うため */
+.pv-wall b{font-size:24px;font-weight:650;line-height:1;color:var(--pv-mute)}
+.pv-map{grid-area:map;min-width:0;display:flex;flex-direction:column;gap:7px}
+.pv-now{display:flex;justify-content:space-between;align-items:baseline;gap:14px;min-width:0}
+.pv-chapter{color:var(--pv-ink);font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pv-pace{white-space:nowrap;flex:none;font-size:13px;font-weight:600;color:var(--pv-ink)}
+.pv-pace.late{color:var(--pv-warn)}
+.pv-track{position:relative;display:flex;gap:5px;height:12px}
+.pv-part{position:relative;flex-basis:0;min-width:0;height:100%;border-radius:99px;background:rgba(20,50,70,.10);overflow:hidden}
+.pv-part i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--pv-acc),var(--pv-acc2));transition:width .25s ease}
+.pv-names{display:flex;gap:5px;font-size:12px;color:#9aa8b1;letter-spacing:.04em}
+.pv-names span{flex-basis:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.pv-names span.cur{color:var(--pv-ink);font-weight:600}
+.pv-names:empty{display:none}
+.pv-needle{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--pv-ink);transition:left .5s linear;pointer-events:none}
+.pv-needle::before{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--pv-ink)}
+body.pv-warn .pv-needle,body.pv-warn .pv-needle::before,body.pv-over .pv-needle,body.pv-over .pv-needle::before{background:var(--pv-state)}
+/* 前後のページ：左から（縦置きの案では上から）まえ … いま … つぎ。押すとそのページへ飛ぶ */
+/* 横にあふれたぶんは隠すが、いまのページの青い枠（3px）と影は下へはみ出す。帯の下に逃げを足し、同じ量を下の余白へ
+   食い込ませて、サムネイルの大きさは変えない（逃げが無いと枠と影の下側が切れて見える） */
+#pv-strip{grid-area:strip;display:flex;justify-content:center;gap:14px;min-height:0;min-width:0;overflow:hidden;box-sizing:border-box;padding-bottom:16px;margin-bottom:-16px}
+.pv-th{all:unset;box-sizing:border-box;position:relative;height:100%;aspect-ratio:16 / 10.4;display:flex;flex-direction:column;gap:5px;cursor:pointer;min-width:0;flex:none}
+.pv-cap{font-size:12px;font-weight:600;color:var(--pv-mute);letter-spacing:.06em;line-height:1;height:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pv-pic{flex:1;min-height:0;position:relative;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(20,50,70,.10),0 6px 14px rgba(20,50,70,.10);display:block}
+.pv-pic>div{position:absolute;inset:0}
+.pv-pic svg{display:block;width:100%;height:100%;pointer-events:none}
+.pv-th.past .pv-pic{opacity:.55}
+.pv-th.now .pv-cap{color:var(--pv-acc);font-weight:700}
+.pv-th.now .pv-pic{box-shadow:0 0 0 3px var(--pv-acc),0 6px 14px rgba(20,50,70,.10)}
+.pv-th:hover .pv-pic{opacity:1}
+#pv-nav{grid-area:nav;display:flex;gap:12px;justify-content:center}
+button.pv-nav{all:unset;box-sizing:border-box;align-self:center;width:var(--pv-bw,84px);height:calc(var(--pv-bw,84px)*1.55);display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;border-radius:16px;cursor:pointer;font-size:14px;font-weight:700;white-space:nowrap;color:var(--pv-ink);background:#fff;box-shadow:inset 0 0 0 1.5px rgba(20,50,70,.16)}
+button.pv-nav.pv-next{color:#fff;box-shadow:none;background:linear-gradient(180deg,var(--pv-acc),var(--pv-acc2))}
+button.pv-nav b{font-size:30px;font-weight:600;line-height:1}
+button.pv-nav:active{transform:scale(.985)}
+
+/* ── 配置：上にパネル（2段）、中央に今のページとその左右に送りボタン、下に前後のページの帯。余白を残して詰めない ── */
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container{grid-template:"head head head head head" auto ". navp current navn ." minmax(0,1fr) "strip strip strip strip strip" clamp(96px,12.5vh,150px) "note note note note note" auto / minmax(0,1fr) auto var(--pv-cw,minmax(0,6fr)) auto minmax(0,1fr);column-gap:12px}
+#pv-head{display:grid;grid-template:"time tools" auto "map map" auto / minmax(0,1fr) auto;gap:12px 20px;padding:14px 20px}
+/* 広い画面では上のパネルを1行（残り時間｜進み具合｜一覧・投影・現在時刻）にして、その分スライドを縦に大きくする。
+   2段だと Mac の1画面表示でスライドが小さかった。狭い幅は2段・3段のまま */
+@media (min-width:1000px){
+#pv-head{grid-template:"time map tools" auto / auto minmax(0,1fr) auto;align-items:center;gap:0 28px;padding:10px 20px}
+.pv-clock{min-width:118px;gap:3px}
+.pv-remain{font-size:36px}
+#pv-head button.pv-b{padding:10px 18px;min-width:84px}
+.pv-map{gap:5px}
+.pv-wall b{font-size:21px}
+}
+/* 送りボタン：今のページのすぐ左に「前へ」、すぐ右に「次へ」（帯・矢印キーと同じ向き） */
+#pv-nav{display:contents}
+button.pv-nav.pv-prev{grid-area:navp}
+button.pv-nav.pv-next{grid-area:navn}
+/* スマホの縦持ち：残り時間と「一覧・投影・現在時刻」が1行に収まらず重なっていた。
+   上のパネルを3段にし、2段目にボタンと現在時刻を幅いっぱいに並べる */
+@media (max-width:620px){
+body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container{padding:14px 12px;gap:12px}
+#pv-head{grid-template:"time" auto "tools" auto "map" auto / minmax(0,1fr);gap:12px;padding:12px 14px}
+.pv-clock{min-width:0;flex:1}
+.pv-tools{gap:10px}
+#pv-head .pv-tools button.pv-b{flex:1;min-width:0;padding:11px 8px}
+}

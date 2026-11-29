@@ -1,15 +1,36 @@
 {
   "name": "presenter",
   "private": true,
-  "description": "Marp のスライドから、投影できる発表用HTMLを書き出す",
-  "license": "Apache-2.0",
+  "type": "module",
   "scripts": {
-    "build:example": "python3 present.py example/deck.md --minutes 20",
-    "check": "node test/check-present.js example/deck.present.html",
-    "test": "npm run build:example && npm run check"
+    "build": "node build.mjs",
+    "build:check": "node build.mjs --check",
+    "test": "node test/run.mjs",
+    "example": "node bin/present.mjs example/deck.md --minutes 20 --open"
   },
   "devDependencies": {
-    "@marp-team/marp-cli": "^4.0.0",
+    "esbuild": "^0.25.0",
     "puppeteer-core": "^24.0.0"
-  }
+  },
+  "version": "0.2.0",
+  "description": "Marp のスライドから、投影できる発表用HTMLを書き出す",
+  "license": "Apache-2.0",
+  "bin": {
+    "present": "bin/present.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@marp-team/marp-cli": "^4.0.0",
+    "@marp-team/marp-core": "^4.0.0"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ]
 }

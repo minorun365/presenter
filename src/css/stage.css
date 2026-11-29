@@ -1,0 +1,7 @@
+.bespoke-marp-parent:fullscreen{display:block!important;padding:0!important;background:#000!important;overflow:hidden!important;outline:0!important}
+.bespoke-marp-parent:fullscreen>svg.bespoke-marp-slide{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;filter:none!important;box-shadow:none!important;outline:0!important}
+.bespoke-marp-parent:fullscreen>svg.bespoke-marp-slide:not(.bespoke-marp-active):not(.pv-near){display:none!important}
+.bespoke-marp-parent:fullscreen>svg.bespoke-marp-slide.bespoke-marp-active{z-index:2!important;background:#000!important;will-change:transform}
+.bespoke-marp-parent:fullscreen>svg.bespoke-marp-slide.pv-near:not(.bespoke-marp-active){display:block!important;content-visibility:visible!important;opacity:1!important;z-index:1!important;background:#000!important;will-change:transform;pointer-events:none!important}
+.bespoke-marp-parent:fullscreen>:not(svg.bespoke-marp-slide){display:none!important}
+.bespoke-marp-parent:fullscreen.pv-still,.bespoke-marp-parent:fullscreen.pv-still *{cursor:none!important}
