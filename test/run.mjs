@@ -3,7 +3,8 @@
    1. dist/presenter-view.js が src/ の最新と一致しているか
    2. 設定ファイルと引数の受け取り方、止めるべき入力で止まるか
    3. 見本を送りの部品2種（Marp CLI の標準・自前）で書き出し、画面の通しの動きを見る（check-present.cjs）
-   4. 検査用のデッキを同じ2種で書き出し、送りの決まりを見る（check-engine.cjs） */
+   4. 検査用のデッキを同じ2種で書き出し、送りの決まりを見る（check-engine.cjs）
+   5. ディスプレイが2枚のときの投影を、仮想の2枚目で見る（check-project.cjs） */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -56,6 +57,8 @@ for (const engine of ['bespoke', 'own']) {
     run(`${md} を書き出す（${engine}）`, [present, md, '--engine', engine, '--minutes', '20']);
     run(`${check}（${engine}）`, [check, out]);
   }
+  // 見本を書き出した状態のまま、ディスプレイ2枚のときの投影を仮想の2枚目で見る
+  run(`test/check-project.cjs（${engine}）`, ['test/check-project.cjs', 'example/deck.present.html']);
 }
 console.log(failed ? `\nNG ${failed} 件` : '\nOK すべて通りました');
 process.exit(failed ? 1 : 0);
