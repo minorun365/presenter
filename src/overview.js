@@ -15,7 +15,7 @@ export function initOverview() {
   const bar = document.createElement('header');
   bar.id = 'pv-ov';
   bar.className = 'bespoke-marp-overview-header';
-  bar.innerHTML = '<div class="pv-ov-head"><div class="pv-ov-title"></div><div class="pv-ov-sub"></div></div><div class="pv-ov-btns"><button class="pv-ov-one">1枚ずつ見る</button><button class="ghost pv-ov-aud">投影</button></div>';
+  bar.innerHTML = '<div class="pv-ov-head"><div class="pv-ov-title"></div><div class="pv-ov-sub"></div></div><div class="pv-ov-btns"><button class="pv-ov-aud">投影</button><button class="ghost pv-ov-one">1枚ずつ見る</button></div>';
   /* 2行目：資料の1行説明（書き出すときの --subtitle）と枚数。右端：原稿の隣に PDF があればダウンロードのボタン。
      スマホでは2行目をボタンの下へ折り返す */
   const subLine = document.body.dataset.pvSub || '';

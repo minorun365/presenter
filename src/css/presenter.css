@@ -69,7 +69,7 @@ body.pv-warn .pv-needle,body.pv-warn .pv-needle::before,body.pv-over .pv-needle,
 .pv-th:hover .pv-pic{opacity:1}
 #pv-nav{grid-area:nav;display:flex;gap:12px;justify-content:center}
 button.pv-nav{all:unset;box-sizing:border-box;align-self:center;width:var(--pv-bw,84px);height:calc(var(--pv-bw,84px)*1.55);display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;border-radius:16px;cursor:pointer;font-size:14px;font-weight:700;white-space:nowrap;color:var(--pv-ink);background:#fff;box-shadow:inset 0 0 0 1.5px rgba(20,50,70,.16)}
-button.pv-nav.pv-next{color:#fff;box-shadow:none;background:linear-gradient(180deg,var(--pv-acc),var(--pv-acc2))}
+button.pv-nav.pv-next.pv-hi{color:#fff;box-shadow:none;background:linear-gradient(180deg,var(--pv-acc),var(--pv-acc2))}
 button.pv-nav b{font-size:30px;font-weight:600;line-height:1}
 button.pv-nav:active{transform:scale(.985)}
 

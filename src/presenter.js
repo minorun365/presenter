@@ -70,8 +70,8 @@ export function initPresenter() {
   <button class="pv-b pv-go">開始</button><button class="pv-b ghost pv-reset" hidden>リセット</button>
 </div>
 <div class="pv-tools">
+  <button class="pv-b pv-aud">投影</button>
   <button class="pv-b ghost pv-list">一覧</button>
-  <button class="pv-b ghost pv-aud">投影</button>
   <div class="pv-wall"><small>現在時刻</small><b></b></div>
 </div>
 <div class="pv-map">
@@ -247,7 +247,12 @@ export function initPresenter() {
     $('.pv-count').textContent = remain >= 0 ? mmss(remain) : '+' + mmss(-remain);
     $('.pv-state span').textContent = remain < 0 ? '時間を超えています' : (running ? '残り時間' : (started ? '一時停止中' : '持ち時間を入力'));
     $('.pv-go').textContent = running ? '一時停止' : (started ? '再開' : '開始');
-    $('.pv-go').classList.toggle('ghost', running);
+    /* 色を付けるのは「次に押すボタン」1つだけ。話す前は投影→開始、止めている間は再開、話している最中は次へ。
+       ほかは白にして、手元で押す場所を探させない */
+    const next = running ? 'next' : (started ? 'go' : (audOpen() ? 'go' : 'aud'));
+    $('.pv-aud').classList.toggle('ghost', next !== 'aud');
+    $('.pv-go').classList.toggle('ghost', next !== 'go');
+    nextBtn.classList.toggle('pv-hi', next === 'next');
     $('.pv-reset').hidden = running || !started;
 
     const i = curIndex();
