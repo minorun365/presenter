@@ -63,6 +63,26 @@ const SLIDES = '.bespoke-marp-parent > svg.bespoke-marp-slide';
     const n = await f().evaluate(() => document.querySelectorAll('.bespoke-marp-overview-header').length);
     if (n !== 1) ng.push(`${w}px 一覧の上の帯が ${n} 枚`);
     await overflow('一覧');
+    // スクロールして上の帯の下へ潜ったページ番号が、帯を突き抜けて見えない
+    const through = await f().evaluate(async () => {
+      const bar = document.getElementById('pv-ov');
+      const nums = [...document.querySelectorAll('.pv-num')];
+      const t = nums[Math.min(nums.length - 1, 3)];
+      if (!bar || !t) return 'ページ番号か帯が無い';
+      const b = bar.getBoundingClientRect();
+      const dy = t.getBoundingClientRect().top - (b.top + b.height / 2);
+      const scrollers = [document.scrollingElement, document.querySelector('.bespoke-marp-parent')];
+      for (const s of scrollers) s.scrollTop += dy;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const r = t.getBoundingClientRect();
+      t.style.pointerEvents = 'auto'; // 札は押せない作りなので、当たり判定を一時的に戻して重なり順を見る
+      const top = document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, b.top) + 1);
+      t.style.pointerEvents = '';
+      for (const s of scrollers) s.scrollTop = 0;
+      if (r.bottom <= b.top || r.top >= b.bottom) return '番号を帯の下へ動かせなかった';
+      return bar.contains(top) ? '' : `帯の下のページ番号「${t.textContent}」が帯の上に出る`;
+    });
+    if (through) ng.push(`${w}px 一覧: ${through}`);
     await f().evaluate(() => document.querySelector('.pv-ov-one')?.click());
     await sleep(2000);
     if ((await view()) !== 'presenter') ng.push(`${w}px 「1枚ずつ見る」で操作画面に移らない`);
