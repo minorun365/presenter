@@ -10,6 +10,16 @@ HTML を書き出す際、原稿のフォルダの外にあった画像も `pres
 
 投影画面は別のウィンドウで開くので、iframe の外の通常のウィンドウとして全画面にできます。
 
+埋め込み側のページと発表用HTMLのホストが違うときは、iframe の `allow` に発表用HTMLのホストを名指しで書いてください。
+
+```html
+<iframe allow="window-management 'self' https://pages.example.com; fullscreen 'self' https://pages.example.com"></iframe>
+```
+
+この許可が渡っていないと、Chrome は iframe の中のページへ「ディスプレイは1枚」と返すので、ディスプレイが2枚あっても投影画面をもう1枚へ出せません。`allow="window-management"` のように機能名だけを書いた許可は iframe の `src` 属性のホストにしか渡らないので、`src` を書かずにスクリプトで開く iframe や、別のホストへ転送される URL を `src` に書いた iframe では渡りません。許可が渡っていないときに「投影」を押すと、iframe を出てページそのものを開き直し、もう一度「投影」を押すよう案内します。
+
+埋め込み方やホストを変えたら、`node test/check-framed.cjs <present.html>` で、別ホストの iframe に入れた形の投影を確かめられます。
+
 ## ホスティング先ごとの事情を差し込む
 
 ホスティング先によっては、画面の角に自前のボタンを重ねたり、開いた人によって出すボタンを変えたりしたくなります。そうした事情は本体を書き換えずに、`--host` で渡したスクリプトから差し込めます。スクリプトは本体の直前に埋め込まれ、`window.pvHost` に次の項目を置きます。どれも省略できます。

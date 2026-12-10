@@ -1,0 +1,10 @@
+html.pv-pstage-on,html.pv-pstage-on body{overflow:hidden!important;overscroll-behavior:none}
+.bespoke-marp-parent.pv-pstage{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;z-index:2147483005!important;display:block!important;margin:0!important;padding:0!important;background:#000!important;overflow:hidden!important;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (orientation:portrait){.bespoke-marp-parent.pv-pstage{inset:auto!important;top:0!important;left:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+.bespoke-marp-parent.pv-pstage>svg.bespoke-marp-slide{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;filter:none!important;box-shadow:none!important;outline:0!important;scroll-margin:0!important}
+.bespoke-marp-parent.pv-pstage>svg.bespoke-marp-slide:not(.bespoke-marp-active){display:none!important}
+.bespoke-marp-parent.pv-pstage>svg.bespoke-marp-slide.bespoke-marp-active{display:block!important;content-visibility:visible!important;opacity:1!important;z-index:1!important;background:#000!important}
+.bespoke-marp-parent.pv-pstage>:not(svg.bespoke-marp-slide):not(.pv-pclose){display:none!important}
+.pv-pclose{display:none}
+.bespoke-marp-parent.pv-pstage>.pv-pclose{all:unset;display:block!important;position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:10px 16px;border-radius:99px;background:rgba(20,38,47,.82);color:#fff;font:700 14px/1.2 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.bespoke-marp-parent.pv-pstage.pv-pshow>.pv-pclose{opacity:1;pointer-events:auto}

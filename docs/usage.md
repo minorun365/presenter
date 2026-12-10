@@ -9,6 +9,7 @@ node bin/present.mjs <原稿.md> [オプション]
 | オプション | 既定 | 内容 |
 |---|---|---|
 | `--minutes` | 30 | 持ち時間の初期値（分）。操作画面でも変えられる |
+| `--start` | なし | 開始時刻（例 `2026-12-19T17:30`）。書くとその時刻に自動でタイマーが始まり、進み具合のバーに開始・終了・今の時刻が出る。終了は開始＋持ち時間 |
 | `--theme` | なし | テーマの CSS ファイル |
 | `--chapter-class` | lead top crosshead | 章の切れ目として扱うスライドのクラス。空白区切りで複数書ける |
 | `--heading` | h1 | スライドの見出しの取り方。`h1` は h1 を優先し、`first` は h1 と h2 のうち先に出てくるほうを使う |
@@ -41,7 +42,7 @@ node bin/present.mjs <原稿.md> [オプション]
 }
 ```
 
-書ける項目は `minutes`・`theme`・`chapterClass`・`heading`・`subtitle`・`notes`・`host`・`engine`・`parts` です。`theme` と `host` のパスは、設定ファイルのあるフォルダから見て書きます。知らない項目があると、書き間違いに気づけるように書き出しを中断します。
+書ける項目は `minutes`・`start`・`theme`・`chapterClass`・`heading`・`subtitle`・`notes`・`host`・`engine`・`parts` です。`theme` と `host` のパスは、設定ファイルのあるフォルダから見て書きます。知らない項目があると、書き間違いに気づけるように書き出しを中断します。
 
 ## ページ送りの部品
 

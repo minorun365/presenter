@@ -19,6 +19,8 @@ const chrome = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Conten
 if (!chrome) { console.error('NG Chrome が見つかりません。CHROME_PATH で場所を指定してください'); process.exit(1); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SECOND = { left: 1440, top: 0, width: 1920, height: 1080 };
+// 検査専用の chrome-headless-shell は、開いた窓の大きさを指定どおりにしない（800x600 のまま）。そのときは開いた位置だけを見る
+const SHELL = /chrome-headless-shell/.test(chrome);
 
 (async () => {
   const root = path.dirname(file);
@@ -64,7 +66,7 @@ const SECOND = { left: 1440, top: 0, width: 1920, height: 1080 };
     else {
       const w = await a.evaluate(() => ({ name: window.name, view: document.body.dataset.bespokeView, hasView: new URLSearchParams(location.search).has('view'), x: screenX, y: screenY, w: outerWidth, h: outerHeight, bar: !!document.getElementById('pv-aud') }));
       if (w.name !== 'pv-audience' || w.view !== '' || w.hasView) ng.push(`投影画面の窓が1枚表示になっていない（${JSON.stringify(w)}）`);
-      if (w.x < SECOND.left || w.w < SECOND.width - 2 || w.h < SECOND.height - 2) ng.push(`投影画面の窓が2枚目いっぱいに開いていない（${JSON.stringify(w)}）`);
+      if (w.x < SECOND.left || (!SHELL && (w.w < SECOND.width - 2 || w.h < SECOND.height - 2))) ng.push(`投影画面の窓が2枚目いっぱいに開いていない（${JSON.stringify(w)}）`);
       if (!w.bar) ng.push('投影画面の窓に「全画面にする」の案内が出ていない');
       if ((await page(a)) !== 3) ng.push(`投影画面が操作画面と同じページで開かない（${await page(a)}枚目）`);
       await sleep(1800);

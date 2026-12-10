@@ -1,5 +1,6 @@
 import { pageUrl, chan, toast } from './core.js';
 import stageCss from './css/stage.css';
+import phoneCss from './css/phone-stage.css';
 
 /* 投影：PowerPoint と同じく、ボタン1回で投影画面をもう1枚のディスプレイへ出す。押した窓はそのまま
    手元の操作画面として残す。
@@ -8,8 +9,12 @@ import stageCss from './css/stage.css';
      押すと全画面になり、キー入力は操作画面へ戻る。ページから「最初から全画面の窓」を開く手段は Chrome に無い
      （fullscreen popups は開発中止）ため、全画面にはその窓での1回のキー操作が要る。Chrome の設定で「自動全画面」を
      許可したサイトなら、キーを待たずに全画面になる
-   - ディスプレイが1枚（screen.isExtended が false）：窓を増やさず、押した窓そのものを全画面のスライドにする（下の present）
+   - ディスプレイが1枚（screen.isExtended が false）：投影画面を画面いっぱいの別の窓で開き、その窓だけを全画面にする。
+     押した窓（ほかのタブを持つ Chrome の窓）は全画面にしない。押した窓ごと全画面にすると、配信ツールや別のデモのタブへ
+     戻れなくなり、タブへ戻ると今度は全画面のスライドが見えなくなる（配信しながら別のタブも共有するときに困る）。
+     別の窓が開けない（ポップアップを止めている）ときだけ、押した窓を全画面にする
    - ディスプレイが2枚あるのに許可しなかった・全画面にできない枠の中：投影画面を普通の別窓で開く
+   - 別のサイトの枠の中で、ディスプレイの枚数が見えない（枠に allow="window-management" が無い）：枠を出て開き直す（下の blindFrame）
    投影画面の窓と操作画面は BroadcastChannel で互いの有無を伝え合い、操作画面のボタンを「投影を終える」に切り替える */
 let screensInfo = null;
 if ('getScreenDetails' in window) {
@@ -17,6 +22,30 @@ if ('getScreenDetails' in window) {
     .then((p) => (p.state === 'granted' ? window.getScreenDetails() : null))
     .then((d) => { if (d) screensInfo = d; }).catch(() => {});
 }
+/* 別のサイトの枠（iframe）の中で、枠に allow="window-management" が無いと、Chrome は枠の中の screen.isExtended を
+   false にし、getScreenDetails() も断る。そのまま信じると、ディスプレイが2枚あっても1枚と判断して、投影画面を
+   手元の画面に開いてしまう（置き場のトップページが、別ホストのページを枠で見せる形で起きた）。
+   枠の中からはディスプレイの枚数が分からないので、枠を出てページそのものを開き直し、そこでもう一度押してもらう */
+const blindFrame = () => {
+  if (window.top === window) return false;
+  try {
+    const fp = document.featurePolicy || document.permissionsPolicy;
+    if (fp?.allowsFeature) return !fp.allowsFeature('window-management');
+  } catch {}
+  return false;
+};
+const OUT = 'pvout';
+if (new URLSearchParams(location.search).has(OUT)) {
+  const q = new URLSearchParams(location.search);
+  q.delete(OUT);
+  try { history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch {}
+  addEventListener('load', () => toast('別のディスプレイへ出せるよう、このページを直接開き直しました。もう一度「投影」を押してください', 12000));
+}
+const leaveFrame = (page) => {
+  const u = new URL(pageUrl(new URLSearchParams(location.search).get('view') || '', page), location.href);
+  u.searchParams.set(OUT, '1');
+  try { window.top.location.href = u.href; return true; } catch { return false; }
+};
 const openAudience = (page, scr) => {
   const geo = scr ? `,left=${scr.availLeft},top=${scr.availTop},width=${scr.availWidth},height=${scr.availHeight}` : ',width=1280,height=760';
   const w = window.open('', 'pv-audience', 'popup' + geo);
@@ -38,7 +67,7 @@ const openAudience = (page, scr) => {
    同じ文書の Marp がそのまま行うので、窓どうしの同期が要らない。一覧でも操作画面でも同じ動きにする */
 const singleScreen = () => window.screen.isExtended === false;
 const stage = () => document.querySelector('.bespoke-marp-parent');
-const present = () => {
+export const present = () => {
   const el = stage();
   if (!el?.requestFullscreen || !document.fullscreenEnabled) return null;
   if (!document.getElementById('pv-stage-css')) {
@@ -86,9 +115,113 @@ document.addEventListener('fullscreenchange', () => {
     if (a) Element.prototype.scrollIntoView.call(a, { block: 'center' });
   }
 });
+/* スマホ：スマホからプロジェクターへ映す場面はまず無いので、別の窓もディスプレイの枚数も見ない。「投影」を押したら、
+   その場でスライドだけを画面いっぱいに横向きで出す（手元で発表の形を確かめる・人に見せる用）。
+   - 全画面と横向きの固定は、できる端末（Android の Chrome など）でだけ使う。iPhone の Safari は要素の全画面も向きの固定も
+     無いので、縦持ちのままならスライドの入れ物を90度回して画面いっぱいに出す（端末を横にすれば回さずに出る）
+   - 送るのは画面のタップ（左3割で前へ、それ以外で次へ）と横スワイプ。回して出しているときは、スライドの向きで左右を取る
+   - 終えるのは右上の「投影を終える」（出した直後とタップのたびに3秒だけ出る。隠れているときに右上を押すと、送らずにボタンだけ出る）か Esc */
+const coarse = () => window.matchMedia?.('(pointer: coarse)').matches;
+export const isPhone = () => !!coarse() && Math.min(window.screen.width, window.screen.height) <= 600;
+let phoneOn = false;
+const turned = () => window.innerHeight > window.innerWidth; // 縦持ちのまま、入れ物を回して出しているか
+const pkey = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k, keyCode: k === 'ArrowRight' ? 39 : 37, which: k === 'ArrowRight' ? 39 : 37, bubbles: true }));
+export const phoneStage = () => {
+  const el = stage();
+  if (!el || phoneOn) return;
+  if (!document.getElementById('pv-pstage-css')) {
+    const st = document.createElement('style');
+    st.id = 'pv-pstage-css';
+    st.textContent = phoneCss;
+    document.head.appendChild(st);
+    const close = document.createElement('button');
+    close.className = 'pv-pclose';
+    close.textContent = '投影を終える';
+    el.appendChild(close);
+    let hide = 0;
+    const show = () => { el.classList.add('pv-pshow'); clearTimeout(hide); hide = setTimeout(() => el.classList.remove('pv-pshow'), 3000); };
+    el.pvShow = show;
+    close.addEventListener('click', (e) => { e.stopPropagation(); endPhone(); }, true);
+    // 一覧ではスライドを押すと選ぶ・2回押すと1枚ずつの画面へ移る。投影の間はそれを止め、タップを送りにする
+    el.addEventListener('click', (e) => {
+      if (!phoneOn || e.target === close) return;
+      e.stopPropagation(); e.preventDefault();
+      // スライドの向きでの位置（左上が 0,0）。回して出しているときは、画面の上がスライドの左、画面の右がスライドの上
+      const u = turned() ? e.clientY / window.innerHeight : e.clientX / window.innerWidth;
+      const v = turned() ? 1 - e.clientX / window.innerWidth : e.clientY / window.innerHeight;
+      // 「投影を終える」が隠れているときに右上を押したら、ボタンを出すだけにする（終えるつもりの指で送らない）
+      if (!el.classList.contains('pv-pshow') && u > 0.75 && v < 0.25) { show(); return; }
+      pkey(u < 0.3 ? 'ArrowLeft' : 'ArrowRight');
+      show();
+    }, true);
+    el.addEventListener('dblclick', (e) => { if (phoneOn) { e.stopPropagation(); e.preventDefault(); } }, true);
+    /* スワイプは入れ物の捕捉の段階で受けて先へ流さない。Marp CLI の標準の部品も同じ入れ物でスワイプを拾い、
+       回して出しているときは画面の横方向で取るので、送りが二重になったり向きが逆になったりする */
+    let t0 = null;
+    el.addEventListener('touchstart', (e) => { if (!phoneOn) return; e.stopPropagation(); t0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { capture: true, passive: true });
+    el.addEventListener('touchmove', (e) => { if (phoneOn) e.stopPropagation(); }, { capture: true, passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (!phoneOn) return;
+      if (e.target !== close) e.stopPropagation();
+      if (!t0) return;
+      const t = e.changedTouches[0];
+      const d = turned() ? t.clientY - t0.y : t.clientX - t0.x; // スライドの横方向の動き
+      const o = turned() ? t.clientX - t0.x : t.clientY - t0.y;
+      t0 = null;
+      if (Math.abs(d) > 50 && Math.abs(d) > Math.abs(o)) { e.preventDefault(); pkey(d < 0 ? 'ArrowRight' : 'ArrowLeft'); show(); }
+    }, { capture: true });
+    addEventListener('keydown', (e) => { if (phoneOn && e.key === 'Escape') endPhone(); });
+    // Android の戻る操作などで全画面が外れたら、投影も終える
+    document.addEventListener('fullscreenchange', () => { if (phoneOn && !document.fullscreenElement && el.pvFs) endPhone(); });
+  }
+  phoneOn = true;
+  el.pvFs = false;
+  requestAnimationFrame(() => webkitTurned(el));
+  el.classList.add('pv-pstage');
+  document.documentElement.classList.add('pv-pstage-on');
+  el.pvShow();
+  const fs = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+  fs?.then(() => { el.pvFs = true; return window.screen.orientation?.lock?.('landscape'); }).catch(() => {});
+};
+/* Safari の SVG の回避策（Marp の marpit-svg-polyfill）は、スライドの中身（foreignObject の section）の拡大と位置を、
+   画面上の位置（getScreenCTM）から毎フレーム計算し直す。縦持ちで入れ物を90度回すと、その回転まで中身へ足すので、
+   中身だけがさらに90度回って、さかさまで大きくはみ出した（iPhone の Safari で起きた）。回しているあいだは、
+   回す前のスライドの枠（入れ物の幅と高さ）から拡大と位置を出し直して、回避策のあとに上書きする */
+const webkitTurned = (el) => {
+  if (!phoneOn) return;
+  const svg = turned() && el.querySelector(':scope > svg.bespoke-marp-slide.bespoke-marp-active');
+  if (svg) {
+    const vb = svg.viewBox.baseVal, w = el.clientWidth, h = el.clientHeight;
+    const k = Math.min(w / vb.width, h / vb.height);
+    const m = `matrix(${k}, 0, 0, ${k}, ${(w - vb.width * k) / 2}, ${(h - vb.height * k) / 2}) translateZ(0.0001px)`;
+    for (const sec of svg.querySelectorAll(':scope > foreignObject > section')) {
+      if (sec.style.transform.includes('matrix') && sec.style.transform !== m) sec.style.transform = m;
+    }
+  }
+  requestAnimationFrame(() => webkitTurned(el));
+};
+const endPhone = () => {
+  const el = stage();
+  if (!phoneOn || !el) return;
+  phoneOn = false;
+  el.classList.remove('pv-pstage', 'pv-pshow');
+  document.documentElement.classList.remove('pv-pstage-on');
+  try { window.screen.orientation?.unlock?.(); } catch {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  el.dispatchEvent(new CustomEvent('pv-pstage-end', { bubbles: true }));
+};
 export const project = async (page, becomePresenter) => {
-  // 1画面：押した窓そのものを全画面にする。全画面はクリックの直後にしか許されないので、何も待たずに最初に呼ぶ
+  if (isPhone()) { phoneStage(); return; }
+  // 枠の中からディスプレイの枚数が見えないときは、何も開かずに枠を出る（出られなければ、下の1画面の動きへ進む）
+  if (blindFrame() && leaveFrame(page)) return;
+  /* 1画面：投影画面を画面いっぱいの別の窓で開く。全画面にするのはその窓の中で（最初のキーかボタン）。
+     押した窓はほかのタブを持ったまま残す。窓が開けなかったときだけ、押した窓を全画面にする */
   if (singleScreen()) {
+    const w = openAudience(page, window.screen);
+    if (w) {
+      toast('投影画面の窓を開きました。その窓で Enter（どのキーでも）を押すと、その窓だけが全画面になります', 8000);
+      return;
+    }
     const req = present();
     if (req) { try { await req; return; } catch {} }
   }

@@ -18,6 +18,7 @@ export function startEngine() {
   const parent = document.getElementById(':$p');
   const slides = parent ? [...parent.querySelectorAll(':scope > svg[data-marpit-svg]')] : [];
   if (!slides.length) return;
+  document.body.dataset.pvEngine = 'own'; // 画面の部品が、送りの部品の違い（スワイプを拾うか）を見分ける印
   const st = document.createElement('style');
   st.textContent = css;
   document.head.prepend(st); // テーマと画面の部品のスタイルが後ろから上書きできるよう、先頭に置く

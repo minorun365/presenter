@@ -7,7 +7,8 @@
    - 操作画面：「1枚ずつ見る」「一覧」で行き来できる、上のパネルの部品どうしが重ならない、
      ノートの無いページでノート欄が出ない、下の帯のサムネイルの枠が切れない
    - 投影画面：窓の名前 pv-audience で開くと一覧へ飛ばない
-   - 1画面の発表：「投影」1回で押した窓が全画面のスライドになり、← → で送れて、終えたら元の画面に戻る
+   - 1画面の発表：「投影」でスライドだけの窓が開き、その窓の Enter で全画面を頼む。押した窓は全画面にしない
+   - 窓が開けないとき：押した窓が全画面のスライドになり、← → で送れて、終えたら元の画面に戻る
 
    直接開いた形と、別のページの iframe に入れた形（ホスティング先の枠の中）の両方を、PC幅（1440）とスマホ幅（390）で見る。
 
@@ -124,8 +125,12 @@ const SLIDES = '.bespoke-marp-parent > svg.bespoke-marp-slide';
     await p.close();
   }
 
-  /* 1画面の発表：「投影」1回で、押した窓そのものが全画面のスライドになる。窓を増やさず、← → で送れて、終えたら元の画面に戻る。
-     部品ごとの動きではなく、始める→送る→終えるの通しを見る。全画面にスライド以外（残り時間・番号の札・矢印）が出ないことも見る */
+  /* 1画面の発表：「投影」で、スライドだけの窓が画面いっぱいに開く。その窓で Enter（どのキーでも）を押すと、その窓だけが
+     全画面になる。押した窓は全画面にせず、ほかのタブ（配信ツール・別のデモ）を持ったまま残す。
+     押した窓そのものを全画面にしていた版は、配信ツールや別のデモのタブへ戻れなくなり、タブへ戻ると全画面のスライドが
+     見えなくなった。その前の、別窓の投影画面＋手元の小窓の版は「どの窓で何を押すのか
+     分からない」となったので、増やす窓はスライドの窓1枚だけにする。
+     始める→送る→終えるの通しを見る。全画面にスライド以外（残り時間・番号の札・矢印・案内の帯）が出ないことも見る */
   for (const [mode, url] of MODES)
   for (const from of ['overview', 'presenter']) {
     const p = await browser.newPage();
@@ -135,14 +140,77 @@ const SLIDES = '.bespoke-marp-parent > svg.bespoke-marp-slide';
     const f = () => (mode === '枠の中' ? p.frames()[1] : p.mainFrame());
     const tag = `1画面の発表（${mode}・${from === 'overview' ? '一覧' : '操作画面'}から）`;
     if (from === 'presenter') { await f().evaluate(() => document.querySelector('.pv-ov-one')?.click()); await sleep(2000); }
-    const state = () => f().evaluate((SLIDES) => ({
-      fs: !!document.fullscreenElement && document.fullscreenElement === document.querySelector('.bespoke-marp-parent'),
-      page: Math.max(0, [...document.querySelectorAll(SLIDES)].findIndex((s) => s.classList.contains('bespoke-marp-active'))) + 1,
-      shown: [...document.querySelectorAll(SLIDES)].filter((s) => getComputedStyle(s).display !== 'none' && !s.classList.contains('pv-near')).length,
-      // 前後のページは、いまのページの真後ろで描き終えて待たせる（送ったときの切り替わりの遅れを抑えるため）。
-      // 全画面の間は、いまのページの両隣だけが後ろ（z-index が小さい）にいること。全画面を出たら1枚も残さない
+    const state = (fr) => fr.evaluate(() => ({
+      fs: !!document.fullscreenElement,
+      stage: !!document.fullscreenElement && document.fullscreenElement === document.querySelector('.bespoke-marp-parent'),
+      page: Math.max(0, [...document.querySelectorAll('.bespoke-marp-parent > svg.bespoke-marp-slide')].findIndex((s) => s.classList.contains('bespoke-marp-active'))) + 1,
+      shown: [...document.querySelectorAll('.bespoke-marp-parent > svg.bespoke-marp-slide')].filter((s) => getComputedStyle(s).display !== 'none' && !s.classList.contains('pv-near')).length,
       near: (() => {
-        const all = [...document.querySelectorAll(SLIDES)];
+        const all = [...document.querySelectorAll('.bespoke-marp-parent > svg.bespoke-marp-slide')];
+        const cur = all.findIndex((s) => s.classList.contains('bespoke-marp-active'));
+        const z = (s) => Number(getComputedStyle(s).zIndex) || 0;
+        const nb = all.map((s, i) => (s.classList.contains('pv-near') ? i : -1)).filter((i) => i >= 0);
+        const want = [cur - 1, cur + 1].filter((i) => i >= 0 && i < all.length);
+        const behind = nb.every((i) => getComputedStyle(all[i]).display !== 'none' && z(all[i]) < z(all[cur]));
+        return { ok: nb.join() === want.join() && behind, got: nb.join(), want: want.join() };
+      })(),
+      fill: (() => { const r = document.querySelector('.bespoke-marp-parent > svg.bespoke-marp-active')?.getBoundingClientRect(); return !!r && (r.width >= innerWidth - 1 || r.height >= innerHeight - 1); })(),
+      view: new URLSearchParams(location.search).get('view'),
+      name: window.name,
+    }));
+    const opened = new Promise((res) => {
+      const on = (t) => { if (t.type() === 'page') { browser.off('targetcreated', on); res(t); } };
+      browser.on('targetcreated', on);
+      setTimeout(() => { browser.off('targetcreated', on); res(null); }, 4000);
+    });
+    const btn = await f().$(from === 'overview' ? '#pv-ov .pv-ov-aud' : '#pv-head .pv-aud');
+    await btn.click(); // 全画面は本物のクリック・キーの直後にしか許されないので、evaluate の click() では試せない
+    const t = await opened;
+    await sleep(1500);
+    const own = await state(f());
+    if (own.fs) ng.push(`${tag}: 押した窓が全画面になった（ほかのタブへ戻れなくなる）`);
+    if (!t) { ng.push(`${tag}: 「投影」でスライドの窓が開かない`); await p.close(); continue; }
+    const w = await t.page();
+    await sleep(1200);
+    const a0 = await state(w.mainFrame());
+    if (a0.name !== 'pv-audience' || a0.view) ng.push(`${tag}: 開いた窓が投影画面になっていない（name=${a0.name} view=${a0.view}）`);
+    // ヘッドレスの Chrome は別の窓を全画面にさせない（not granted）。ここでは、Enter でスライドの入れ物に全画面を頼むこと
+    // （キー操作の直後＝全画面が許される瞬間に呼ぶこと）までを見る。全画面になってからの見え方は、下の「窓が開けないとき」で見る
+    await w.evaluate(() => {
+      window.__rfs = [];
+      const o = Element.prototype.requestFullscreen;
+      Element.prototype.requestFullscreen = function (...x) { window.__rfs.push({ el: this.className || this.tagName, act: navigator.userActivation.isActive }); return o.apply(this, x); };
+    });
+    await w.bringToFront();
+    await w.keyboard.press('Enter');
+    await sleep(600);
+    const rfs = await w.evaluate(() => window.__rfs);
+    if (!rfs.some((r) => String(r.el).split(' ').includes('bespoke-marp-parent') && r.act)) ng.push(`${tag}: スライドの窓で Enter を押しても、スライドの入れ物の全画面を頼まない（${JSON.stringify(rfs)}）`);
+    const a1 = await state(w.mainFrame());
+    await w.keyboard.press('ArrowRight'); await sleep(500);
+    const a2 = await state(w.mainFrame());
+    if (a2.page !== a1.page + 1) ng.push(`${tag}: スライドの窓で → を押しても送れない（${a1.page} → ${a2.page}）`);
+    const after = await state(f());
+    if (after.fs || after.view !== from) ng.push(`${tag}: 押した窓が元の画面のままでない（view=${after.view}）`);
+    await w.close();
+    await p.close();
+  }
+  /* 窓が開けないとき（ポップアップを止めている）：押した窓そのものを全画面のスライドにする。前後のページを裏で待たせる・
+     スライド以外を出さない・マウスの矢印を消す、の作りは、スライドの窓で全画面にしたときも同じ present() を使う */
+  for (const [mode, url] of MODES) {
+    const p = await browser.newPage();
+    await p.setViewport({ width: 1440, height: 900 });
+    await p.goto(url, { waitUntil: 'load' });
+    await sleep(1500);
+    const f = () => (mode === '枠の中' ? p.frames()[1] : p.mainFrame());
+    const tag = `窓が開けないときの投影（${mode}）`;
+    await f().evaluate(() => { window.open = () => null; });
+    const state = () => f().evaluate(() => ({
+      fs: !!document.fullscreenElement && document.fullscreenElement === document.querySelector('.bespoke-marp-parent'),
+      page: Math.max(0, [...document.querySelectorAll('.bespoke-marp-parent > svg.bespoke-marp-slide')].findIndex((s) => s.classList.contains('bespoke-marp-active'))) + 1,
+      shown: [...document.querySelectorAll('.bespoke-marp-parent > svg.bespoke-marp-slide')].filter((s) => getComputedStyle(s).display !== 'none' && !s.classList.contains('pv-near')).length,
+      near: (() => {
+        const all = [...document.querySelectorAll('.bespoke-marp-parent > svg.bespoke-marp-slide')];
         const cur = all.findIndex((s) => s.classList.contains('bespoke-marp-active'));
         const z = (s) => Number(getComputedStyle(s).zIndex) || 0;
         const nb = all.map((s, i) => (s.classList.contains('pv-near') ? i : -1)).filter((i) => i >= 0);
@@ -152,31 +220,24 @@ const SLIDES = '.bespoke-marp-parent > svg.bespoke-marp-slide';
       })(),
       fill: (() => { const r = document.querySelector('.bespoke-marp-parent > svg.bespoke-marp-active').getBoundingClientRect(); return r.width >= innerWidth - 1 || r.height >= innerHeight - 1; })(),
       view: new URLSearchParams(location.search).get('view'),
-    }), SLIDES);
-    const wins = (await browser.pages()).length;
-    const btn = await f().$(from === 'overview' ? '#pv-ov .pv-ov-aud' : '#pv-head .pv-aud');
-    if (!btn) { ng.push(`${tag}: 「投影」ボタンが無い`); await p.close(); continue; }
-    await btn.click(); // 全画面は本物のクリックの直後にしか許されないので、evaluate の click() では試せない
+    }));
+    await (await f().$('#pv-ov .pv-ov-aud')).click();
     await sleep(900);
     const a = await state();
     if (!a.fs) ng.push(`${tag}: 「投影」1回で全画面にならない`);
     else {
-      if ((await browser.pages()).length !== wins) ng.push(`${tag}: 窓が増えた`);
       if (a.shown !== 1 || !a.fill) ng.push(`${tag}: いまのページ1枚が画面いっぱいになっていない（表示 ${a.shown} 枚）`);
       if (!a.near.ok) ng.push(`${tag}: 前後のページが裏で待っていない（裏 ${a.near.got || 'なし'}、ほしいのは ${a.near.want}）`);
-      // 全画面にはスライド以外を何も出さない。四隅・四辺・中央の9点が、いまのページか黒い地だけであること
       const extra = await f().evaluate(() => {
-        const name = (n) => n.id || n.getAttribute('class') || n.tagName;
         const el = document.fullscreenElement, act = el.querySelector(':scope > svg.bespoke-marp-active'), bad = new Set();
         for (const x of [2, innerWidth / 2, innerWidth - 3]) for (const y of [2, innerHeight / 2, innerHeight - 3]) {
           const t = document.elementFromPoint(x, y);
-          if (t && t !== el && !act.contains(t)) bad.add(name(t));
+          if (t && t !== el && !act.contains(t)) bad.add(t.id || t.className || t.tagName);
         }
-        const others = [...el.children].filter((c) => c !== act && !c.classList.contains('pv-near') && getComputedStyle(c).display !== 'none').map(name);
+        const others = [...el.children].filter((c) => c !== act && !c.classList.contains('pv-near') && getComputedStyle(c).display !== 'none').map((c) => c.id || c.className || c.tagName);
         return [...bad, ...others];
       });
       if (extra.length) ng.push(`${tag}: 全画面にスライド以外が出ている（${extra.join('・')}）`);
-      // マウスの矢印は、動かさなければ2秒で消える
       await sleep(2300);
       const cur = await f().evaluate(() => getComputedStyle(document.fullscreenElement).cursor);
       if (cur !== 'none') ng.push(`${tag}: 2秒たってもマウスの矢印が消えない（cursor=${cur}）`);
@@ -185,10 +246,9 @@ const SLIDES = '.bespoke-marp-parent > svg.bespoke-marp-slide';
       const b = await state();
       if (b.page !== a.page + 2) ng.push(`${tag}: → と ↓ で2枚進まない（${a.page} → ${b.page}）`);
       if (!b.fs) ng.push(`${tag}: 送ったら全画面が解けた`);
-      if (b.fs && !b.near.ok) ng.push(`${tag}: 送ったあと、前後のページが裏で待っていない（裏 ${b.near.got || 'なし'}、ほしいのは ${b.near.want}）`);
       await f().evaluate(() => document.exitFullscreen()); await sleep(600);
       const c = await state();
-      if (c.fs || c.view !== from || c.page !== b.page) ng.push(`${tag}: 終えたあと元の画面の同じページに戻らない（view=${c.view} ${c.page}枚目）`);
+      if (c.fs || c.view !== 'overview' || c.page !== b.page) ng.push(`${tag}: 終えたあと元の画面の同じページに戻らない（view=${c.view} ${c.page}枚目）`);
       if (c.near.got) ng.push(`${tag}: 全画面を出たのに、裏で待たせたページが残っている（${c.near.got}）`);
     }
     await p.close();

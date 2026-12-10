@@ -1,4 +1,5 @@
 import { chan } from './core.js';
+import { present } from './project.js';
 import audienceCss from './css/audience.css';
 
 /* 投影画面の窓：自動全画面が許されていればすぐ全画面に、そうでなければ最初のキーかクリックで全画面にする。
@@ -14,10 +15,13 @@ export function initAudience() {
   // 開いた直後にキー入力をこの窓へ向ける（次の Enter で全画面にするため。操作画面へ移るときの読み込みに取られないよう少し待つ）
   for (const ms of [0, 400, 1200]) setTimeout(() => { if (!document.fullscreenElement) window.focus(); }, ms);
   chan?.addEventListener('message', (e) => { if (e.data?.t === 'close') window.close(); });
-  const back = () => { try { window.opener?.focus(); } catch {} };
+  /* 全画面にしたらキー入力を操作画面へ返すのは、ディスプレイが2枚のときだけ。1枚のときに返すと、macOS は操作画面の
+     窓がある画面へ切り替わり、全画面のスライドが見えなくなる。1枚のときはこの窓で ← → を受けて送る */
+  const back = () => { if (window.screen.isExtended === false) return; try { window.opener?.focus(); } catch {} };
   const full = () => {
     if (document.fullscreenElement) return;
-    document.documentElement.requestFullscreen?.().then(() => { bar.remove(); back(); }).catch((e) => { diag.err = String(e); say('here'); });
+    // スライドの入れ物だけを全画面にする（前後のページを裏で待たせる・マウスの矢印を消す。押した窓で全画面にしていた頃と同じ作り）
+    (present() ?? document.documentElement.requestFullscreen?.())?.then(() => { bar.remove(); back(); }).catch((e) => { diag.err = String(e); say('here'); });
   };
   const st = document.createElement('style');
   st.textContent = audienceCss;

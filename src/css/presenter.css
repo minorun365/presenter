@@ -53,6 +53,18 @@ body.pv-idle .pv-edit{display:flex}body.pv-idle .pv-count{display:none}
 .pv-names:empty{display:none}
 .pv-needle{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--pv-ink);transition:left .5s linear;pointer-events:none}
 .pv-needle::before{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--pv-ink)}
+/* 時刻どおりに数えるとき：バーの下の両端に開始・終了、針の上に今の時刻。吹き出しは端で枠の外へ出ないよう、針の位置の割合だけ左へずらす */
+/* 開始前の「今すぐ開始」と開始後の「一時停止」で幅を揃え、開始時刻にバーが横へ動かないようにする */
+body.pv-sched #pv-head button.pv-go{min-width:calc(5em + 44px)}
+/* 左の欄も「17:30 に自動で開始」の幅に揃える（広い画面で 118px → 134px に広がり、開始時刻にバーが16px動いていた） */
+@media (min-width:1000px){body.pv-sched #pv-head button.pv-go{min-width:calc(5em + 36px)}body.pv-sched .pv-clock{min-width:136px}}
+.pv-ends{display:flex;justify-content:space-between;font-size:12px;color:#8494a0;white-space:nowrap}
+.pv-ends[hidden]{display:none}
+.pv-ends b{color:var(--pv-ink);font-weight:600}
+.pv-tip{position:absolute;bottom:calc(100% + 9px);transform:translateX(calc(var(--pv-at,50%) * -1));background:var(--pv-ink);color:#fff;font-size:12px;font-weight:700;line-height:1.5;padding:0 8px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:1}
+.pv-tip[hidden]{display:none}
+.pv-tip::after{content:"";position:absolute;left:clamp(5px,var(--pv-at,50%),calc(100% - 5px));top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--pv-ink)}
+body.pv-warn .pv-tip,body.pv-over .pv-tip{background:var(--pv-state)}body.pv-warn .pv-tip::after,body.pv-over .pv-tip::after{border-top-color:var(--pv-state)}
 body.pv-warn .pv-needle,body.pv-warn .pv-needle::before,body.pv-over .pv-needle,body.pv-over .pv-needle::before{background:var(--pv-state)}
 /* 前後のページ：左から（縦置きの案では上から）まえ … いま … つぎ。押すとそのページへ飛ぶ */
 /* 横にあふれたぶんは隠すが、いまのページの青い枠（3px）と影は下へはみ出す。帯の下に逃げを足し、同じ量を下の余白へ
@@ -99,3 +111,47 @@ body[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container{pad
 .pv-tools{gap:10px}
 #pv-head .pv-tools button.pv-b{flex:1;min-width:0;padding:11px 8px}
 }
+/* ── スマホ（指で操作する小さい画面。presenter.js の fit が body に pv-phone・pv-land を付ける） ──
+   スマホからプロジェクターへ映すことはまず無いので、手元で1枚ずつ読む画面として組む。今のページを画面の幅いっぱいに
+   大きく出し、残り時間と進み具合は上の細いパネルで確かめる。現在時刻はスマホ自体の時計があるので出さない。
+   PC の窓を細くしたとき（上の max-width:620px）とは分ける。そちらはオンライン会議の横に置く操作画面の形のまま */
+body.pv-phone[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container{padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:10px;column-gap:10px;
+  grid-template:"head head" auto ". ." minmax(0,1fr) "current current" var(--pv-ch,200px) "navp navn" auto ". ." minmax(0,1fr) "strip strip" calc((100vw - 50px) / 3 * 10.4 / 16) "note note" auto / minmax(0,1fr) minmax(0,1fr)}
+body.pv-phone[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container :where(.bespoke-marp-parent)>svg.bespoke-marp-slide{padding:4px 2px 8px}
+body.pv-phone[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container{height:18vh;border-radius:14px}
+body.pv-phone.pv-framed[data-bespoke-view=presenter][data-pv] #pv-head{margin:calc(42px + env(safe-area-inset-top)) 0 0}
+body.pv-phone #pv-head{grid-template:"time tools" auto "map map" auto / minmax(0,1fr) auto;gap:10px 8px;padding:10px 12px;border-radius:14px}
+body.pv-phone .pv-time{gap:6px}
+body.pv-phone .pv-tools{gap:6px}
+body.pv-phone .pv-clock{min-width:0;flex:none;gap:2px}
+body.pv-phone .pv-remain{font-size:30px}
+body.pv-phone .pv-state{font-size:11px;letter-spacing:.03em}
+body.pv-phone .pv-wall{display:none}
+body.pv-phone #pv-head button.pv-b,body.pv-phone #pv-head .pv-tools button.pv-b,body.pv-phone.pv-sched #pv-head button.pv-go{flex:none;font-size:14px;padding:9px 11px;min-width:0;border-radius:10px}
+body.pv-phone .pv-map{gap:5px}
+body.pv-phone .pv-chapter{font-size:13px}
+body.pv-phone .pv-pace{font-size:12px}
+body.pv-phone .pv-track{height:10px}
+body.pv-phone .pv-names{font-size:11px}
+body.pv-phone .pv-ends{font-size:11px}
+/* 縦持ち：送りボタンは今のページの真下に、左右半分ずつの横長で並べる（親指で押しやすい位置） */
+body.pv-phone:not(.pv-land) button.pv-nav{width:auto;height:50px;flex-direction:row;gap:10px;font-size:15px;border-radius:14px;align-self:stretch}
+body.pv-phone:not(.pv-land) button.pv-nav.pv-next{flex-direction:row-reverse}
+body.pv-phone:not(.pv-land) button.pv-nav b{font-size:22px}
+body.pv-phone #pv-strip{gap:14px}
+/* 横持ち：パネルを1行にし、残りの高さいっぱいに今のページを出す。前後のページの帯とノートは出さない */
+body.pv-phone.pv-land[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container{padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:8px;column-gap:10px;
+  grid-template:"head head head head head" auto ". navp current navn ." minmax(0,1fr) / minmax(0,1fr) auto var(--pv-cw,minmax(0,6fr)) auto minmax(0,1fr)}
+body.pv-phone.pv-land #pv-strip,body.pv-phone.pv-land[data-bespoke-view=presenter][data-pv] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container{display:none!important}
+body.pv-phone.pv-land #pv-head{grid-template:"time map tools" auto / auto minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:7px 14px}
+body.pv-phone.pv-framed.pv-land[data-bespoke-view=presenter][data-pv] #pv-head{margin:0 44px}
+body.pv-phone.pv-land .pv-remain{font-size:24px}
+body.pv-phone.pv-land .pv-state{font-size:10px}
+body.pv-phone.pv-land #pv-head button.pv-b,body.pv-phone.pv-land #pv-head .pv-tools button.pv-b,body.pv-phone.pv-land.pv-sched #pv-head button.pv-go{padding:7px 11px;font-size:13px}
+body.pv-phone.pv-land .pv-map{gap:3px}
+body.pv-phone.pv-land .pv-names{display:none}
+body.pv-phone.pv-land .pv-chapter{font-size:12px}
+body.pv-phone.pv-land .pv-pace{font-size:11px}
+body.pv-phone.pv-land .pv-track{height:8px}
+body.pv-phone.pv-land button.pv-nav{font-size:12px;gap:4px;border-radius:12px}
+body.pv-phone.pv-land button.pv-nav b{font-size:22px}
