@@ -1,0 +1,11 @@
+.bespoke-marp-parent>svg.bespoke-marp-slide.pv-tx-from,.bespoke-marp-parent>svg.bespoke-marp-slide.pv-tx-to{content-visibility:visible;opacity:1;display:block!important}
+.bespoke-marp-parent[data-pv-tx]>svg.bespoke-marp-slide:not(.pv-tx-from):not(.pv-tx-to){visibility:hidden!important}
+.bespoke-marp-parent>.pv-fx{position:absolute;pointer-events:none;z-index:6}
+.pv-fx-canvas{inset:0;width:100%;height:100%}
+.pv-fx-band{top:-10%;height:120%;width:24%;transform:skewX(-28deg);-webkit-backdrop-filter:blur(4px) saturate(1.3) brightness(1.03);backdrop-filter:blur(4px) saturate(1.3) brightness(1.03);background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(165,243,252,.10) 30%,rgba(255,255,255,.30) 47%,rgba(255,255,255,.55) 50%,rgba(56,189,248,.16) 55%,rgba(255,255,255,0) 100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.pv-fx-core{top:-10%;height:120%;width:2px;transform:skewX(-28deg);background:#effdff;box-shadow:0 0 6px 1px rgba(34,211,238,.55),0 0 18px 4px rgba(14,165,233,.22)}
+.pv-fx-flash{inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),rgba(165,243,252,.55) 35%,rgba(14,165,233,0) 70%)}
+.pv-fx-ring{border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 18px 5px rgba(34,211,238,.85),inset 0 0 22px 6px rgba(14,165,233,.55)}
+.pv-fx-needle{height:3px;transform-origin:0 50%;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(34,211,238,.95) 12%,rgba(14,165,233,.7) 55%,rgba(14,165,233,0));box-shadow:0 0 10px 2px rgba(34,211,238,.45)}
+.pv-fx-arc{border-radius:50%;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 14px 3px rgba(34,211,238,.5),inset 0 0 12px 2px rgba(34,211,238,.35)}
+.pv-fx-glass{left:0;right:0;height:100%;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(236,254,255,.42));border-top:1px solid rgba(255,255,255,.95);box-shadow:0 -10px 30px rgba(34,211,238,.18),inset 0 1px 0 rgba(255,255,255,.9)}

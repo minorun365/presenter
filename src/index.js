@@ -25,8 +25,10 @@ import './project.js';
 import { initOverview } from './overview.js';
 import { initAudience } from './audience.js';
 import { initPresenter } from './presenter.js';
+import { initTransitions } from './transition.js';
 
 startEngine();
+initTransitions();
 const view = document.body.dataset.bespokeView;
 if (view === 'overview') initOverview();
 else if (view === '' && window.name === 'pv-audience') initAudience();

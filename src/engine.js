@@ -61,6 +61,7 @@ export function startEngine() {
     f = clamp(f, 0, frags[i].length);
     const moved = i !== cur;
     if (!moved && f === step) return;
+    const from = cur;
     cur = i; step = f;
     slides.forEach((s, k) => {
       s.classList.toggle('bespoke-marp-active', k === i);
@@ -70,6 +71,8 @@ export function startEngine() {
     if (fromHash() !== i || !location.hash) history.replaceState(history.state, '', location.pathname + location.search + '#' + (i + 1));
     if (moved && scroll && view === 'overview') slides[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (tell) chan?.postMessage({ i, f });
+    // ページが替わったことを知らせる（切り替えアニメ transition.js が受ける）
+    if (moved) document.dispatchEvent(new CustomEvent('pv-slide', { detail: { from, to: i } }));
   };
   const next = () => {
     if (view !== 'overview' && step < frags[cur].length) show(cur, step + 1);

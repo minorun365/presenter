@@ -7,7 +7,8 @@
    5. ディスプレイが2枚のときの投影を、仮想の2枚目で見る（check-project.cjs）
    6. 別のサイトの枠（iframe）に入れられたときの投影を見る（check-framed.cjs）
    7. 開始時刻を書いたときに、時刻どおりに数え始めるかを見る（check-schedule.cjs）
-   8. スマホでの並び・投影・送りを見る（check-phone.cjs） */
+   8. スマホでの並び・投影・送りを見る（check-phone.cjs）
+   9. 投影画面のページの切り替えアニメを見る（check-transition.cjs。自前の送りの部品だけで動く） */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -73,5 +74,8 @@ for (const engine of ['bespoke', 'own']) {
   run(`example/deck.md を開始時刻つきで書き出す（${engine}）`, [present, 'example/deck.md', '--engine', engine, '--minutes', '20', '--start', '2026-12-19T17:30']);
   run(`test/check-schedule.cjs（${engine}）`, ['test/check-schedule.cjs', 'example/deck.present.html']);
 }
+// 切り替えアニメは自前の送りの部品だけで動く。名前だけ本物にそろえた検査用のテーマで書き出して見る
+run('test/fixtures/transition.md を書き出す（own）', [present, 'test/fixtures/transition.md', '--engine', 'own']);
+run('test/check-transition.cjs（own）', ['test/check-transition.cjs', 'test/fixtures/transition.present.html']);
 console.log(failed ? `\nNG ${failed} 件` : '\nOK すべて通りました');
 process.exit(failed ? 1 : 0);

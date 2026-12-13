@@ -7,6 +7,8 @@
    - canDownload()  一覧の帯にダウンロードのボタンを出してよいかを返す。省くと出す
    - overviewBar({ bar, buttons, toast, canDownload })  一覧の帯にボタンを足す
    - thumb(svg)     操作画面の下の帯に写したスライド（1枚ぶんの svg の写し）へ手を入れる
-   - stripKey()     下の帯を写し直すきっかけにしたい状態を文字列で返す（変わったら写し直す） */
+   - stripKey()     下の帯を写し直すきっかけにしたい状態を文字列で返す（変わったら写し直す）
+   - transitions(parts)  投影画面の切り替えアニメに、ほかのテーマの動きを足す。parts は動きを組む部品（A・ov・z・fit・fadeContent・E・rnd）で、
+                    { themes: { テーマ名: 割り当て }, fx: { 動きの名前: { build, run } }, css: '足すCSS' } を返す（形は src/transition.js の THEMES と FX） */
 export const host = window.pvHost || {};
 export const corners = host.corners ?? window.parent !== window;

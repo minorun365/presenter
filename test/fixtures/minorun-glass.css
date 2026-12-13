@@ -1,0 +1,4 @@
+/* @theme minorun-glass */
+/* 切り替えアニメの検査用の最小のテーマ。名前だけ本物（src/transition.js の THEMES）にそろえる */
+section { width: 1280px; height: 720px; padding: 60px; background: linear-gradient(135deg, #f0fbff, #dff4fb); font-family: sans-serif; }
+section.crosshead, section.top, section.end { background: #e6f7fd; }
