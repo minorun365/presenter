@@ -84,6 +84,37 @@ const SLIDES = '.bespoke-marp-parent > svg.bespoke-marp-slide';
       return bar.contains(top) ? '' : `帯の下のページ番号「${t.textContent}」が帯の上に出る`;
     });
     if (through) ng.push(`${w}px 一覧: ${through}`);
+    /* 列数の切り替え（2列｜3列）：広い画面では押すと列数が変わり、番号の札がページに付いていき、開き直しても覚えている。
+       狭い画面（900px以下）では切り替えごと隠れる */
+    const colState = () => f().evaluate((S) => {
+      const slides = [...document.querySelectorAll(S)];
+      const top = slides[0].getBoundingClientRect().top;
+      const box = document.querySelector('#pv-ov .pv-ov-cols');
+      const tag = document.querySelectorAll('.pv-num')[1]?.getBoundingClientRect();
+      const s1 = slides[1].getBoundingClientRect();
+      return { shown: !!box && getComputedStyle(box).display !== 'none', cols: slides.filter((s) => Math.abs(s.getBoundingClientRect().top - top) < 2).length,
+        on: box ? [...box.querySelectorAll('button.on')].map((b) => b.dataset.cols).join() : '', tagGap: tag ? Math.round(Math.abs(tag.left - s1.left)) : -1 };
+    }, SLIDES);
+    const c0 = await colState();
+    if (w0 > 900) {
+      if (!c0.shown) ng.push(`${w}px 一覧: 列数の切り替えが出ない`);
+      else if (c0.cols !== 3 || c0.on !== '3') ng.push(`${w}px 一覧: 最初が3列になっていない（${c0.cols}列・押された印 ${c0.on || 'なし'}）`);
+      else {
+        await f().evaluate(() => document.querySelector('#pv-ov .pv-ov-cols button[data-cols="2"]').click());
+        await sleep(400);
+        const c2 = await colState();
+        if (c2.cols !== 2 || c2.on !== '2') ng.push(`${w}px 一覧: 「2列」を押しても2列にならない（${c2.cols}列・押された印 ${c2.on || 'なし'}）`);
+        if (c2.tagGap > 2) ng.push(`${w}px 一覧: 2列にしたあと、ページ番号の札がページから ${c2.tagGap}px ずれる`);
+        await p.reload({ waitUntil: 'load' });
+        await sleep(2000);
+        const cr = await colState();
+        if (cr.cols !== 2) ng.push(`${w}px 一覧: 開き直すと2列を覚えていない（${cr.cols}列）`);
+        await f().evaluate(() => document.querySelector('#pv-ov .pv-ov-cols button[data-cols="3"]').click());
+        await sleep(400);
+        const c3 = await colState();
+        if (c3.cols !== 3 || c3.on !== '3') ng.push(`${w}px 一覧: 「3列」を押しても3列に戻らない（${c3.cols}列）`);
+      }
+    } else if (c0.shown) ng.push(`${w}px 一覧: 狭い画面なのに列数の切り替えが出る`);
     await f().evaluate(() => document.querySelector('.pv-ov-one')?.click());
     await sleep(2000);
     if ((await view()) !== 'presenter') ng.push(`${w}px 「1枚ずつ見る」で操作画面に移らない`);

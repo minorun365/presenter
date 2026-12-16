@@ -16,3 +16,22 @@ body[data-bespoke-view=overview]:has(#pv-ov) .bespoke-marp-parent{padding-top:ca
 body[data-bespoke-view=overview] #pv-ov.pv-framed{min-height:58px;padding:8px 76px 9px}
 body[data-bespoke-view=overview]:has(#pv-ov.pv-framed) .bespoke-marp-parent{padding-top:calc(var(--pv-ov-h,58px) + 36px)}
 @media (max-width:560px){body[data-bespoke-view=overview] #pv-ov{padding:10px 16px}body[data-bespoke-view=overview] #pv-ov.pv-framed{padding-left:64px;padding-right:64px}#pv-ov{flex-wrap:wrap;row-gap:8px}#pv-ov .pv-ov-head{order:2;flex-basis:100%}#pv-ov .pv-ov-title{display:none}#pv-ov .pv-ov-sub{margin:0;white-space:normal}#pv-ov .pv-ov-btns{flex:1}#pv-ov button,#pv-ov a.pv-ov-dl{flex:1;min-width:0;padding-left:8px;padding-right:8px}#pv-ov button.pv-ov-copy,#pv-ov .pv-dl-pre,#pv-ov .pv-dl-post{display:none}#pv-ov.pv-has-pptx .pv-ov-btns{flex-wrap:wrap;row-gap:8px}#pv-ov.pv-has-pptx .pv-ov-btns>*{flex:1 1 40%}}
+#pv-ov .pv-ov-cols{display:flex;gap:2px;padding:3px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(20,50,70,.16)}
+#pv-ov .pv-ov-cols button{background:none;color:#6d808b;font-weight:600;padding:8px 14px;border-radius:9px}
+#pv-ov .pv-ov-cols button.on{background:#e2f5f9;color:#0a7f9c}
+@media (min-width:901px){body[data-bespoke-view=overview].pv-cols-2 .bespoke-marp-parent{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 40px;max-width:1500px}}
+@media (max-width:900px){#pv-ov .pv-ov-cols{display:none}}
+/* 白い帯をやめ、題は背景の上に置き、操作は右上の1つの白い島にまとめる。
+   帯の地は一覧の背景と同じ色の半透明にして、スクロールしたページが題の下に透けて重ならないようにする */
+body[data-bespoke-view=overview] #pv-ov.bespoke-marp-overview-header{background:rgba(241,244,246,.86);box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#pv-ov .pv-ov-btns{align-items:center;gap:2px;padding:5px;border-radius:15px;background:#fff;box-shadow:0 4px 18px rgba(20,50,70,.12),0 0 0 1px rgba(20,50,70,.06)}
+#pv-ov .pv-ov-btns button,#pv-ov .pv-ov-btns a.pv-ov-dl,#pv-ov .pv-ov-btns button.ghost,#pv-ov .pv-ov-btns button.pv-ov-copy{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 13px;border-radius:10px;background:none;box-shadow:none;color:#3a4d58;font-size:14px;font-weight:600}
+#pv-ov .pv-ov-btns button:hover,#pv-ov .pv-ov-btns a.pv-ov-dl:hover{background:#eef3f6}
+#pv-ov .pv-ov-btns .pv-ov-cols{gap:2px;padding:0;border-radius:0;background:none;box-shadow:none}
+#pv-ov .pv-ov-btns .pv-ov-cols button{width:40px;padding:0;color:#6d808b}
+#pv-ov .pv-ov-btns .pv-ov-cols button.on{background:#e2f5f9;color:#0a7f9c}
+#pv-ov .pv-ov-btns button.pv-ov-aud{margin-left:4px;padding:0 18px;color:#fff;font-weight:700;background:linear-gradient(90deg,#0aa5c9,#35d0ea)}
+#pv-ov .pv-ov-btns button.pv-ov-aud:hover{background:linear-gradient(90deg,#0896b8,#2cc2dc)}
+#pv-ov .pv-ic{flex:none}
+/* スマホ幅は左右上の角のボタンの間に島を収めるため、投影以外は絵だけにする */
+@media (max-width:560px){#pv-ov .pv-ov-btns{padding:4px;flex:none;margin-left:auto}#pv-ov .pv-ov-btns>:not(.pv-ov-aud) .pv-lbl{display:none}#pv-ov .pv-ov-btns button:not(.pv-ov-aud),#pv-ov .pv-ov-btns a.pv-ov-dl{flex:none;width:40px;padding:0}#pv-ov .pv-ov-btns button,#pv-ov .pv-ov-btns a.pv-ov-dl{padding:0 8px;gap:5px;font-size:13.5px}#pv-ov .pv-ov-btns button.pv-ov-aud{margin-left:2px;padding:0 12px}}
